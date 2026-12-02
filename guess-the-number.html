@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess the Number</title>
+<meta name="description" content="I thought of a number between 1 and 100. Can you guess it? Play now.">
+<meta property="og:title" content="Guess the Number">
+<meta property="og:description" content="I thought of a number between 1 and 100. Can you guess it?">
+<meta name="theme-color" content="#e6f0ee">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f0ee;--card:#fbfdfc;--ink:#15303a;--mute:#5b7480;--line:#c4d6d3;--gold:#f2b632;--cold:#2f7fd0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f26;--card:#172b34;--ink:#e8f2f0;--mute:#8fa8b1;--line:#2b4651;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1f26;--card:#172b34;--ink:#e8f2f0;--mute:#8fa8b1;--line:#2b4651;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:520px}
+h1{font-size:2.3rem;font-weight:800;margin:0 0 2px;line-height:1.1}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.lvl{flex:1;min-width:72px;min-height:52px;padding:6px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.lvl small{display:block;font-weight:500;color:var(--mute);font-size:.78rem}
+.lvl[aria-pressed="true"]{border-color:var(--gold);background:rgba(242,182,50,.22)}
+.stats{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-weight:500;margin-bottom:6px;gap:8px}
+.stats b{color:var(--ink)}
+.line{position:relative;height:54px;margin:8px 4px 22px}
+.track{position:absolute;left:0;right:0;top:22px;height:10px;border-radius:6px;background:var(--line)}
+.live{position:absolute;top:22px;height:10px;border-radius:6px;background:var(--gold);transition:left .35s,width .35s}
+.mark{position:absolute;top:8px;width:0;transition:left .35s}
+.mark span{position:absolute;transform:translateX(-50%);min-width:26px;text-align:center;font-size:.8rem;font-weight:700;border-radius:10px;padding:0 5px;color:#fff;line-height:1.5}
+.mark i{position:absolute;left:-1px;top:20px;width:2px;height:16px;background:currentColor}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:-16px}
+.rng{text-align:center;color:var(--mute);margin:4px 0 8px;font-weight:500}
+.face{font-size:3.4rem;text-align:center;line-height:1;margin:2px 0 6px}
+.gauge{height:16px;border-radius:10px;background:var(--line);overflow:hidden;margin:6px 0 8px}
+.gauge div{height:100%;width:0;border-radius:10px;transition:width .4s,background .4s}
+#msg{font-size:1.3rem;font-weight:800;min-height:2.3em;margin:0;line-height:1.3}
+.input{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;font:inherit;font-size:1.6rem;font-weight:800;text-align:center;padding:8px 10px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.go{font:inherit;font-weight:800;font-size:1.1rem;min-height:52px;padding:0 22px;border:0;border-radius:16px;background:var(--ink);color:var(--card);cursor:pointer}
+.again{display:none;width:100%;margin-top:10px;font-size:1.15rem}
+.share{width:100%;background:#1f9d6b;color:#fff}
+.hist{display:flex;gap:6px;flex-wrap:wrap;min-height:34px}
+.chip{padding:2px 12px;border-radius:14px;color:#fff;font-weight:700}
+.empty{color:var(--mute)}
+.snd{background:none;border:0;font-size:1.4rem;cursor:pointer;padding:4px 8px;min-height:44px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+pre{overflow-x:auto;background:var(--bg);border-radius:12px;padding:12px;font-size:.8rem;margin:10px 0 0;line-height:1.5}
+.foot{text-align:center;color:var(--mute);margin:18px 0 6px}
+.foot b{color:var(--ink)}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Guess the Number</h1>
+  <p class="sub">I’m thinking of a number from 1 to 100. Can you catch it?</p>
+
+  <div class="card">
+    <div class="row" id="levels">
+      <button class="lvl" data-t="0" aria-pressed="true">Classic<small>No limit</small></button>
+      <button class="lvl" data-t="10" aria-pressed="false">Easy<small>10 tries</small></button>
+      <button class="lvl" data-t="7" aria-pressed="false">Medium<small>7 tries</small></button>
+      <button class="lvl" data-t="5" aria-pressed="false">Hard<small>5 tries</small></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stats"><span>Tries left: <b id="left">∞</b></span><span>Best: <b id="best">–</b></span><button class="snd" id="snd" aria-label="Sound on or off">🔊</button></div>
+    <div class="line" id="line" aria-hidden="true"><div class="track"></div><div class="live" id="live"></div></div>
+    <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
+    <p class="rng" id="rng"></p>
+    <div class="face" id="face" aria-hidden="true">🤔</div>
+    <div class="gauge" aria-hidden="true"><div id="fill"></div></div>
+    <p id="msg" aria-live="polite">Make your first guess.</p>
+    <div class="input">
+      <input id="g" type="number" inputmode="numeric" min="1" max="100" placeholder="?" aria-label="Your guess">
+      <button class="go" id="go">Guess</button>
+    </div>
+    <button class="go again" id="again">Play again</button>
+  </div>
+
+  <div class="card">
+    <div class="stats"><span>Your guesses</span><span>Played: <b id="played">0</b> · Won: <b id="won">0</b></span></div>
+    <div class="hist" id="hist"><span class="empty">No guesses yet.</span></div>
+  </div>
+
+  <button class="go share" id="share">Challenge a friend on WhatsApp</button>
+
+  <div class="card" style="margin-top:14px"><details><summary>The C code behind this game</summary>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+
+int main() {
+    srand(time(NULL));
+    int randomNumber = (rand() % 100) + 1;
+    int no_of_guesses = 0;
+    int guessed_number;
+
+    do {
+        printf("Guess the number: ");
+        scanf("%d", &amp;guessed_number);
+        if (guessed_number &gt; randomNumber) {
+            printf("Lower number please!\n");
+        } else if (guessed_number &lt; randomNumber) {
+            printf("Higher number please!\n");
+        } else {
+            printf("Congrats!!\n");
+        }
+        no_of_guesses++;
+    } while (guessed_number != randomNumber);
+
+    printf("You guessed the number in %d guesses", no_of_guesses);
+    return 0;
+}</pre></details></div>
+
+  <p class="foot">Made by <b>Yash</b> · Started in C, now in your browser</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var secret,lo,hi,max=0,tries,hist,over,sound=true,ac;
+  var inp=$('g'),go=$('go'),again=$('again'),msg=$('msg'),fill=$('fill'),live=$('live'),line=$('line'),histEl=$('hist'),face=$('face');
+  var st={played:0,won:0,best:0};
+  try{var s=JSON.parse(localStorage.getItem('gtn-stats'));if(s)st=s}catch(e){}
+  function save(){try{localStorage.setItem('gtn-stats',JSON.stringify(st))}catch(e){}}
+  function showStats(){$('played').textContent=st.played;$('won').textContent=st.won;$('best').textContent=st.best?st.best+' tries':'–'}
+
+  function beep(f,d,t){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+  function color(diff){var c=1-Math.min(diff,60)/60;return 'hsl('+Math.round(210-c*210)+',75%,48%)'}
+
+  function start(){
+    secret=Math.floor(Math.random()*100)+1;
+    lo=1;hi=100;tries=max||Infinity;hist=[];over=false;
+    inp.value='';inp.disabled=false;go.style.display='';again.style.display='none';
+    msg.textContent='Make your first guess.';fill.style.width='0';face.textContent='🤔';
+    histEl.innerHTML='<span class="empty">No guesses yet.</span>';
+    line.querySelectorAll('.mark').forEach(function(m){m.remove()});
+    draw();showStats();
+  }
+  function draw(){
+    $('left').textContent=tries===Infinity?'∞':tries;
+    live.style.left=(lo-1)/99*100+'%';
+    live.style.width=(hi-lo)/99*100+'%';
+    $('rng').textContent=lo===hi?'The number is '+lo:'It’s between '+lo+' and '+hi;
+  }
+  function addMark(g,col){
+    var m=document.createElement('div');m.className='mark';m.style.left=(g-1)/99*100+'%';m.style.color=col;
+    m.innerHTML='<span style="background:'+col+'">'+g+'</span><i></i>';line.appendChild(m);
+  }
+  function confetti(){
+    var cols=['#f2b632','#e8553d','#2f7fd0','#1f9d6b','#a259d9'];
+    for(var i=0;i<60;i++){var d=document.createElement('div');d.className='conf';
+      d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];
+      d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);
+      setTimeout(function(x){return function(){x.remove()}}(d),2800);}
+  }
+  function finish(won){
+    over=true;inp.disabled=true;go.style.display='none';again.style.display='block';
+    st.played++;if(won)st.won++;save();showStats();
+  }
+
+  function guess(){
+    if(over)return;
+    var g=parseInt(inp.value,10);
+    if(isNaN(g)||g<1||g>100){msg.textContent='Enter a number from 1 to 100.';inp.classList.add('shake');
+      setTimeout(function(){inp.classList.remove('shake')},400);return}
+    if(hist.some(function(h){return h.g===g})){msg.textContent='You already tried '+g+'. Pick another.';return}
+    tries--;var diff=Math.abs(g-secret),col=color(diff);
+    hist.push({g:g,col:col});
+    if(hist.length===1)histEl.innerHTML='';
+    histEl.insertAdjacentHTML('beforeend','<span class="chip" style="background:'+col+'">'+g+'</span>');
+    addMark(g,col);
+    fill.style.background=col;fill.style.width=Math.max(4,100-diff)+'%';
+
+    if(g===secret){
+      var used=hist.length;
+      msg.textContent='🎉 Congrats! It was '+secret+'. You got it in '+used+(used===1?' guess!':' guesses!');
+      if(!st.best||used<st.best){st.best=used;msg.textContent+=' New best!'}
+      lo=hi=secret;fill.style.width='100%';face.textContent='🤩';draw();confetti();
+      beep(660,.15);setTimeout(function(){beep(880,.15)},150);setTimeout(function(){beep(1175,.3)},300);
+      finish(true);return;
+    }
+    if(g<secret){lo=Math.max(lo,g+1)}else{hi=Math.min(hi,g-1)}
+    var temp=diff<=3?'Burning hot!':diff<=8?'Hot':diff<=20?'Warm':diff<=40?'Cold':'Freezing';
+    msg.textContent=temp+' · '+(g<secret?'Higher number please!':'Lower number please!');
+    face.textContent=diff<=3?'🔥':diff<=8?'😃':diff<=20?'🙂':diff<=40?'🥶':'🧊';
+    beep(diff<=8?520:300,.12,'triangle');
+    draw();
+    if(tries===0){msg.textContent='Out of tries. The number was '+secret+'.';face.textContent='😵';beep(150,.4,'sawtooth');finish(false);return}
+    inp.value='';
+  }
+
+  function share(){
+    var url=location.href,text='I made this number guessing game. Can you beat me? ';
+    var b=$('share');
+    if(navigator.share){navigator.share({title:'Guess the Number',text:text,url:url}).catch(function(){});return}
+    try{window.open('https://wa.me/?text='+encodeURIComponent(text+url),'_blank')}catch(e){}
+    try{navigator.clipboard.writeText(url);b.textContent='Link copied!';setTimeout(function(){b.textContent='Challenge a friend on WhatsApp'},2000)}catch(e){}
+  }
+
+  go.addEventListener('click',guess);
+  again.addEventListener('click',function(){start();inp.focus()});
+  $('share').addEventListener('click',share);
+  $('snd').addEventListener('click',function(){sound=!sound;this.textContent=sound?'🔊':'🔇'});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')guess()});
+  $('levels').addEventListener('click',function(e){
+    var b=e.target.closest('.lvl');if(!b)return;
+    document.querySelectorAll('.lvl').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');max=+b.dataset.t;start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>
